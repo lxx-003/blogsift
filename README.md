@@ -296,7 +296,7 @@ python3 -m http.server -d dist 8000
 站点功能亮点：
 - **多维筛选与搜索**：支持按平台、价值档位（`signal` / `pulse` / `noise`）筛选与全文关键词检索。
 - **三栏阅读器**：每篇文章提供「总结 / 原文 / 问答」三个 Tab，支持渲染封面图与平台图标。
-- **周报视图**：当文章 `meta.json` 中带有 `meta.rank` 时，界面会自动激活周报视图。
+- **周报视图**：当文章 `meta.json` 中带有 `meta.rank` 时，界面会自动激活「从夯到拉」周报视图。格式为 `{"week": "2026-W48", "tier": "夯", "reason": "一句话理由"}`，`week` 是 ISO 周，`tier` 取 `夯` / `顶级` / `人上人` / `NPC` / `拉完了`，`reason` 在卡片悬停时显示。
 - **自定义图标与输出路径**：可将 `<platform_id>.png|svg` 放入目录，通过 `blogsift site --icons ./my-icons --out build/index.html` 或配置文件中的 `site.icons_dirs` / `site.out` 指定。生成的 `dist/` 目录可直接上传至 Cloudflare Pages、GitHub Pages、Vercel 等任意静态托管平台。
 
 ---
