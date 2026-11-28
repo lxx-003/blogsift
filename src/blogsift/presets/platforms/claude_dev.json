@@ -1,0 +1,49 @@
+{
+  "id": "claude_dev",
+  "name": "Claude Dev Blog (Claude Code team)",
+  "home": "https://claude.dev/blog",
+  "locale": "en",
+  "enabled": true,
+  "discover": {
+    "sources": [
+      {
+        "type": "rss",
+        "url": "https://claude.dev/rss.xml"
+      }
+    ],
+    "include": "^https://claude\\.dev/blog/.+",
+    "exclude": []
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "marker": "prose",
+      "tag": "div"
+    }
+  },
+  "request": {
+    "delay_ms": 1200
+  }
+}

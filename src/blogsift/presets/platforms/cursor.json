@@ -1,0 +1,55 @@
+{
+  "id": "cursor",
+  "name": "Cursor Blog (zh-CN)",
+  "home": "https://cursor.com/cn/blog",
+  "locale": "zh-cn",
+  "enabled": true,
+  "sitemap_dates": "https://cursor.com/sitemap.xml",
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://cursor.com/cn/blog",
+        "pattern": "href=\"(/cn/blog/[^\"#?]+)\"",
+        "base": "https://cursor.com"
+      }
+    ],
+    "include": "^https://cursor\\.com/cn/blog/[^/]+$",
+    "exclude": [
+      "^https://cursor\\.com/cn/blog/?$",
+      "^https://cursor\\.com/cn/blog/topic/"
+    ]
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "marker": "prose",
+      "tag": "div"
+    }
+  },
+  "request": {
+    "delay_ms": 1500
+  }
+}

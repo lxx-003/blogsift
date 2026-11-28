@@ -1,0 +1,63 @@
+{
+  "id": "kimi",
+  "name": "Kimi Blog",
+  "home": "https://www.kimi.ai/blog/",
+  "locale": "en",
+  "enabled": true,
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://www.kimi.ai/blog/",
+        "pattern": "href=\"(/blog/[a-z0-9][a-z0-9\\-]+)\"",
+        "base": "https://www.kimi.ai"
+      }
+    ],
+    "include": "^https://www\\.kimi\\.ai/blog/[^/]+$",
+    "exclude": [
+      "^https://www\\.kimi\\.ai/blog/?$"
+    ]
+  },
+  "list_meta": {
+    "type": "html_window",
+    "url": "https://www.kimi.ai/blog/",
+    "slug_re": "href=\"/blog/([a-z0-9][a-z0-9\\-]+)\"",
+    "date_re": "card-date[^>]*>\\s*(\\d{4}-\\d{2}-\\d{2})",
+    "window": 2600
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Tech blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "tag": "main",
+      "truncate_at": [
+        "相关阅读",
+        "Related posts"
+      ]
+    }
+  },
+  "request": {
+    "delay_ms": 1200
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "langchain",
+  "name": "LangChain / LangGraph Blog",
+  "home": "https://www.langchain.com/blog",
+  "locale": "en",
+  "enabled": true,
+  "discover": {
+    "sources": [
+      {
+        "type": "rss",
+        "url": "https://www.langchain.com/blog/rss.xml"
+      },
+      {
+        "type": "html_links",
+        "url": "https://www.langchain.com/blog",
+        "pattern": "href=\"(/blog/[^\"#?]+)\"",
+        "base": "https://www.langchain.com"
+      }
+    ],
+    "include": "^https://www\\.langchain\\.com/blog/[^/]+$",
+    "exclude": [
+      "^https://www\\.langchain\\.com/blog/?$"
+    ]
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [
+      "webinar",
+      "podcast"
+    ],
+    "title_include_keywords": [],
+    "min_chars": 500
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "Article",
+      "BlogPosting",
+      "NewsArticle"
+    ],
+    "body": {
+      "marker": "blog-post-content",
+      "tag": "div",
+      "truncate_at": [
+        "Related posts",
+        "More from LangChain"
+      ]
+    }
+  },
+  "request": {
+    "delay_ms": 1200
+  }
+}

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blogsift"
+version = "0.1.0"
+description = "Sift engineering blogs, X and WeChat into a local, agent-summarized knowledge base."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "lxx-003" }]
+keywords = ["rss", "blog", "aggregator", "scraper", "llm", "agents", "knowledge-base", "wechat"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Environment :: Console",
+  "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+blogsift = "blogsift.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/lxx-003/blogsift"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+blogsift = ["presets/platforms/*.json", "prompts/**/*.md", "schema/*.json", "site/template.html", "site/css/*.css", "site/js/*.js", "site/icons/*", "cover_styles/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

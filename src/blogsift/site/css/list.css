@@ -1,0 +1,135 @@
+/* ---------- grid ---------- */
+/* ---------- day timeline ---------- */
+#grid{padding-bottom:24px}
+.daygroup{
+  display:grid; grid-template-columns:132px 1fr; column-gap:28px;
+  align-items:start; padding:18px 0;
+}
+.daygroup:first-child{padding-top:6px}
+.dayhead{
+  display:flex; flex-direction:column; gap:3px;
+  /* 顶栏 + 工具条实测高度（平台变多后工具条会换行变高），由脚本回写 */
+  position:sticky; top:var(--sticky-top,202px);
+}
+.dayhead .d{
+  font-size:15px; font-weight:600; letter-spacing:.01em; color:var(--ink);
+  font-variant-numeric:tabular-nums; display:flex; align-items:baseline; gap:6px;
+}
+.dayhead .d .yr{font-size:11px; font-weight:500; color:var(--muted); letter-spacing:.02em}
+.dayhead .dm{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted)}
+.dayhead .dm .sep{width:2px;height:2px;border-radius:50%; background:currentColor; opacity:.5}
+/* 固定列：同一天 2 篇 / 3 篇的卡片同宽，跨天纵向对齐（flex 会让 2 篇的行撑宽） */
+.cards{
+  display:grid; gap:28px 20px; align-items:stretch;
+  grid-template-columns:repeat(auto-fill, minmax(318px, 1fr));
+}
+@media (max-width:900px){
+  .daygroup{grid-template-columns:1fr; row-gap:10px}
+  .dayhead{position:static; flex-direction:row; align-items:baseline; gap:10px}
+}
+.card{
+  position:relative; display:flex; flex-direction:column;
+  padding:0; border-radius:0; background:var(--bg-elev);
+  cursor:pointer;
+  animation:rise .34s cubic-bezier(.2,.7,.3,1) backwards;
+}
+@keyframes rise{from{opacity:0}}
+.card.just-read{animation:justread 1.8s ease-out; animation-delay:0s !important}
+@keyframes justread{
+  0%,35%{background:var(--accent-weak); box-shadow:0 0 0 10px var(--accent-weak)}
+  100%{background:var(--bg-elev); box-shadow:0 0 0 10px transparent}
+}
+.card:hover h2{color:var(--accent)}
+.card-body{display:flex; flex-direction:column; gap:9px; flex:1; min-width:0; padding:16px 0 14px}
+.card .cover{display:none}
+.card-top{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--muted)}
+.pname{
+  display:inline-flex; align-items:center; gap:6px; font-weight:600;
+  color:var(--ink-2); letter-spacing:.01em;
+}
+.pname i{width:6px;height:6px;border-radius:50%; background:var(--pc, var(--muted)); display:block; flex:none}
+.card-top time{margin-left:auto; font-variant-numeric:tabular-nums; flex:none}
+.chan{
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:48%;
+  padding-left:8px; border-left:1px solid var(--line); opacity:.85;
+}
+.card h2{
+  margin:1px 0 0; font-size:16px; line-height:1.44; font-weight:600; letter-spacing:-.005em;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+  transition:color .15s;
+}
+/* 原题降级成一行小字：能认出是哪篇，又不跟中文结论抢视线 */
+.card .orig{
+  margin:-3px 0 0; font-size:11.5px; line-height:1.5; color:var(--muted);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+/* 导读完整展示，不再按行数截断；同行卡片的底部对齐交给 grid 拉伸 */
+.card .digest{
+  margin:0; font-size:13.5px; line-height:1.68; color:var(--ink-2);
+}
+.card-foot{
+  display:flex; align-items:center; gap:8px; margin-top:auto; padding-top:11px;
+  font-size:11.5px; color:var(--muted); border-top:1px solid var(--line);
+}
+.card-foot .sep{width:2px;height:2px;border-radius:50%; background:currentColor; opacity:.5}
+.card-foot .arrow{opacity:.6}
+/* badge 统一收进右侧容器：之前每个 badge 都 margin-left:auto，会被 flex 平均撒满整行 */
+.badges{margin-left:auto; display:flex; gap:6px; flex:none}
+.badge{
+  padding:2px 8px; border-radius:999px; font-size:10.5px;
+  letter-spacing:.03em; border:1px solid var(--line); color:var(--ink-2);
+}
+.linked{display:inline-flex; align-items:center; gap:3px; flex:none; opacity:.85}
+.linked svg{width:11px; height:11px}
+.badge.done{color:var(--accent); background:var(--accent-weak)}
+.badge.todo{color:var(--muted); border-color:var(--line); }
+mark{background:var(--accent-weak); color:var(--accent); border-radius:3px; padding:0 1px}
+
+/* ---------- 图文模式 ---------- */
+.viewbtn svg{width:13px;height:13px}
+html[data-view="media"] .cards{
+  grid-template-columns:1fr;
+  gap:0;
+}
+html[data-view="media"] .card{
+  display:grid; grid-template-columns:280px minmax(0, 1fr);
+  align-items:stretch;
+  border-bottom:1px solid var(--line); padding:18px 0;
+}
+/* 封面本身就是 4:3：最小高度按 280 宽的 4:3 算，文字更长时再裁切 */
+html[data-view="media"] .card .cover{
+  position:relative; display:block; overflow:hidden;
+  min-height:210px; background:var(--bg-sink);
+  border:1px solid var(--line); border-radius:6px;
+}
+html[data-view="media"] .card .card-body{padding:2px 0 10px 24px}
+html[data-view="media"] .card-foot{border-top:0; padding-top:4px}
+html[data-view="media"] .card .cover img{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;
+}
+.cover.has .ph{display:none}
+.cover .ph{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(145deg, color-mix(in srgb, var(--pc) 14%, var(--bg-elev)), var(--bg-sink) 72%);
+}
+.cover .ph::before{
+  content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(135deg, transparent 0 10px,
+    color-mix(in srgb, var(--pc) 8%, transparent) 10px 11px);
+}
+/* 无封面占位：只放一个低调的平台名，不再用大字母（看着像图挂了） */
+.cover .ph{align-items:flex-end; justify-content:flex-start; padding:16px 18px}
+.cover .ph b{
+  position:relative; font-size:12px; font-weight:600; letter-spacing:.06em;
+  color:color-mix(in srgb, var(--pc) 70%, var(--muted)); opacity:.8;
+}
+
+.empty{padding:80px 0; text-align:center; color:var(--muted)}
+.empty b{display:block; color:var(--ink-2); margin-bottom:6px; font-size:15px}
+
+footer{
+  padding:34px 0 46px; margin-top:26px; border-top:1px solid var(--line);
+  color:var(--muted); font-size:12px; display:flex; gap:16px; flex-wrap:wrap;
+}
+footer .grow{flex:1}
+

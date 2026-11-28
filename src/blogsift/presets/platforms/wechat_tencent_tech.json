@@ -1,0 +1,25 @@
+{
+  "id": "wechat_tencent_tech",
+  "name": "腾讯技术工程",
+  "home": "https://mp.weixin.qq.com/",
+  "locale": "zh",
+  "enabled": true,
+  "source_type": "tikhub_wechat",
+  "wechat": {
+    "gh_id": "gh_d14465b5ce6c"
+  },
+  "channels": [
+    {
+      "id": "mp",
+      "name": "WeChat",
+      "enabled": true
+    }
+  ],
+  "filters": {
+    "min_chars": 0
+  },
+  "request": {
+    "delay_ms": 400,
+    "timeout_s": 90
+  }
+}

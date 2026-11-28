@@ -1,0 +1,60 @@
+{
+  "id": "openai",
+  "name": "OpenAI News",
+  "home": "https://openai.com/news/",
+  "locale": "en",
+  "enabled": true,
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://openai.com/news",
+        "pattern": "\\]\\((https://openai\\.com/index/[a-z0-9\\-]+/?)\\)"
+      }
+    ],
+    "include": "^https://openai\\.com/index/[a-z0-9\\-]+/?$",
+    "exclude": [
+      "^https://openai\\.com/(news|index)/?$"
+    ],
+    "order_by": "list_date"
+  },
+  "list_meta": {
+    "type": "md_rows",
+    "url": "https://openai.com/news",
+    "row_re": "(?P<date>[A-Z][a-z]{2,3} \\d{1,2}, \\d{4})\\]\\(https://openai\\.com/index/(?P<slug>[a-z0-9\\-]+)"
+  },
+  "channels": [
+    {
+      "id": "news",
+      "name": "News",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "news"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "NewsArticle",
+      "BlogPosting",
+      "Article"
+    ],
+    "body": {
+      "truncate_at": [
+        "Keep reading"
+      ]
+    }
+  },
+  "request": {
+    "delay_ms": 1500,
+    "transport": "reader"
+  }
+}

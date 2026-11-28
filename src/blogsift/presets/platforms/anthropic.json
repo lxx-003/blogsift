@@ -1,0 +1,52 @@
+{
+  "id": "anthropic",
+  "name": "Anthropic Engineering",
+  "home": "https://www.anthropic.com/engineering",
+  "locale": "en",
+  "enabled": true,
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://www.anthropic.com/engineering",
+        "pattern": "href=\"(/(?:engineering|research)/[^\"#?]+)\"",
+        "base": "https://www.anthropic.com"
+      }
+    ],
+    "include": "^https://www\\.anthropic\\.com/(engineering|research)/[^/]+$",
+    "exclude": [
+      "^https://www\\.anthropic\\.com/engineering/?$"
+    ]
+  },
+  "channels": [
+    {
+      "id": "engineering",
+      "name": "Engineering",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "engineering"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 500
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "tag": "article"
+    }
+  },
+  "request": {
+    "delay_ms": 1500
+  }
+}

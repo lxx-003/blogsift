@@ -1,0 +1,18 @@
+{
+  "id": "x_example",
+  "name": "X · Example",
+  "home": "https://x.com/example",
+  "locale": "en",
+  "enabled": true,
+  "source_type": "tikhub_x",
+  "x": {
+    "screen_name": "example",
+    "skip_pinned": true,
+    "skip_retweets": true,
+    "skip_replies": true,
+    "min_chars": 60
+  },
+  "channels": [{"id": "tweets", "name": "Tweets", "enabled": true}],
+  "filters": {"min_chars": 0},
+  "request": {"delay_ms": 800}
+}

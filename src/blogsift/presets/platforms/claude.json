@@ -1,0 +1,60 @@
+{
+  "id": "claude",
+  "name": "Claude Resources / Articles",
+  "home": "https://claude.com/resources/articles",
+  "locale": "en",
+  "enabled": true,
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://claude.com/resources/articles",
+        "pattern": "href=\"(/resources/articles/[^\"#?]+)\"",
+        "base": "https://claude.com"
+      },
+      {
+        "type": "sitemap",
+        "url": "https://claude.com/sitemap.xml"
+      }
+    ],
+    "include": "^https://claude\\.com/resources/articles/.+",
+    "exclude": [
+      "^https://claude\\.com/resources/articles/?$"
+    ]
+  },
+  "channels": [
+    {
+      "id": "articles",
+      "name": "Resources / Articles",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "field": "ld_json.articleSection",
+    "fallback": "articles"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "tag": "article",
+      "truncate_at": [
+        "ResourceCard-module"
+      ]
+    }
+  },
+  "request": {
+    "delay_ms": 1500
+  }
+}

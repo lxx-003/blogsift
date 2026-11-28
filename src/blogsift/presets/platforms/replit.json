@@ -1,0 +1,58 @@
+{
+  "id": "replit",
+  "name": "Replit Blog",
+  "home": "https://replit.com/blog",
+  "locale": "en",
+  "enabled": true,
+  "sitemap_dates": "https://replit.com/blog/sitemap.xml",
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://replit.com/blog",
+        "pattern": "href=\"(/blog/[a-z0-9][a-z0-9\\-]+)\"",
+        "base": "https://replit.com"
+      }
+    ],
+    "include": "^https://replit\\.com/blog/[^/]+$",
+    "exclude": [
+      "^https://replit\\.com/blog/?$",
+      "^https://replit\\.com/blog/category/"
+    ]
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "tag": "article",
+      "truncate_at": [
+        "Keep reading",
+        "More stories"
+      ]
+    }
+  },
+  "request": {
+    "delay_ms": 1200
+  }
+}

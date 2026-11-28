@@ -1,0 +1,28 @@
+{
+  "id": "x_langchain",
+  "name": "X · LangChain",
+  "home": "https://x.com/LangChain",
+  "locale": "en",
+  "enabled": true,
+  "source_type": "tikhub_x",
+  "x": {
+    "screen_name": "LangChain",
+    "skip_pinned": true,
+    "skip_retweets": true,
+    "skip_replies": true,
+    "min_chars": 60
+  },
+  "channels": [
+    {
+      "id": "tweets",
+      "name": "Tweets",
+      "enabled": true
+    }
+  ],
+  "filters": {
+    "min_chars": 0
+  },
+  "request": {
+    "delay_ms": 800
+  }
+}

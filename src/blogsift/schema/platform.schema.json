@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lxx-003/blogsift/schema/platform.schema.json",
+  "title": "blogsift platform rule",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_]+$", "description": "Also the data directory name."},
+    "name": {"type": "string"},
+    "home": {"type": "string"},
+    "locale": {"type": "string"},
+    "enabled": {"type": "boolean", "default": true},
+    "source_type": {"type": "string", "default": "web", "description": "web | tikhub_x | tikhub_wechat | a plugin type"},
+    "baseline": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Watermark: when scanning with --since, older dated candidates are backlog and undated ones are fully probed."},
+    "sitemap_dates": {"type": "string", "description": "Sitemap used only for lastmod hints (exclude-only evidence)."},
+    "discover": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "url"],
+            "properties": {
+              "type": {"enum": ["html_links", "rss", "sitemap"]},
+              "url": {"type": "string"},
+              "pattern": {"type": "string", "description": "html_links: regex, group 1 = URL or path"},
+              "base": {"type": "string", "description": "prefix for relative paths"}
+            }
+          }
+        },
+        "include": {"type": "string"},
+        "exclude": {"type": "array", "items": {"type": "string"}},
+        "order_by": {"enum": ["list_date"]}
+      }
+    },
+    "list_meta": {
+      "type": "object",
+      "required": ["type", "url"],
+      "properties": {
+        "type": {"enum": ["rsc_props", "html_window", "md_rows"]},
+        "url": {"type": "string"},
+        "slug_field": {"type": "string"},
+        "date_field": {"type": "string"},
+        "channel_field": {"type": "string"},
+        "slug_re": {"type": "string"},
+        "date_re": {"type": "string"},
+        "window": {"type": "integer"},
+        "row_re": {"type": "string", "description": "named groups (?P<slug>) and (?P<date>)"}
+      }
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "enabled": {"type": "boolean"}}
+      }
+    },
+    "channel_from": {"type": "object", "properties": {"field": {"type": "string"}, "fallback": {"type": "string"}}},
+    "filters": {
+      "type": "object",
+      "properties": {
+        "whitelist": {"type": "array", "items": {"type": "string"}},
+        "blacklist": {"type": "array", "items": {"type": "string"}},
+        "title_include_keywords": {"type": "array", "items": {"type": "string"}},
+        "title_exclude_keywords": {"type": "array", "items": {"type": "string"}},
+        "min_chars": {"type": "integer"}
+      }
+    },
+    "extract": {
+      "type": "object",
+      "properties": {
+        "meta_types": {"type": "array", "items": {"type": "string"}},
+        "date_regex": {"type": "array", "items": {"type": "string"}},
+        "body": {
+          "type": "object",
+          "properties": {
+            "tag": {"type": "string"},
+            "marker": {"type": "string"},
+            "skip_until": {"type": "array", "items": {"type": "string"}},
+            "truncate_at": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "delay_ms": {"type": "integer"},
+        "transport": {"enum": ["plain", "reader", "direct"]},
+        "timeout_s": {"type": "integer"}
+      }
+    },
+    "x": {
+      "type": "object",
+      "required": ["screen_name"],
+      "properties": {
+        "screen_name": {"type": "string"},
+        "skip_pinned": {"type": "boolean"},
+        "skip_retweets": {"type": "boolean"},
+        "skip_replies": {"type": "boolean"},
+        "min_chars": {"type": "integer"}
+      }
+    },
+    "wechat": {
+      "type": "object",
+      "required": ["gh_id"],
+      "properties": {"gh_id": {"type": "string", "pattern": "^gh_"}}
+    }
+  }
+}

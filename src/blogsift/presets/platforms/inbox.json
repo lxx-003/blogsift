@@ -1,0 +1,45 @@
+{
+  "id": "inbox",
+  "name": "Inbox (ad-hoc URLs)",
+  "home": "",
+  "locale": "",
+  "enabled": true,
+  "discover": {
+    "sources": [],
+    "include": ".",
+    "exclude": []
+  },
+  "channels": [
+    {
+      "id": "adhoc",
+      "name": "Ad-hoc",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "adhoc"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 200
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "Article",
+      "BlogPosting",
+      "NewsArticle",
+      "WebPage"
+    ],
+    "body": {
+      "tag": "article",
+      "truncate_at": []
+    }
+  },
+  "request": {
+    "delay_ms": 1500
+  }
+}

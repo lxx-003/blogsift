@@ -1,0 +1,62 @@
+{
+  "id": "perplexity",
+  "name": "Perplexity Blog",
+  "home": "https://www.perplexity.ai/hub/blog",
+  "locale": "en",
+  "enabled": false,
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://www.perplexity.ai/hub/blog",
+        "pattern": "\\]\\((https://www\\.perplexity\\.ai/hub/blog/[a-z0-9\\-]+)\\)"
+      }
+    ],
+    "include": "^https://www\\.perplexity\\.ai/hub/blog/[a-z0-9\\-]+$",
+    "exclude": [
+      "^https://www\\.perplexity\\.ai/hub/blog/?$",
+      "^https://www\\.perplexity\\.ai/hub/blog/category/"
+    ],
+    "order_by": "list_date"
+  },
+  "list_meta": {
+    "type": "md_rows",
+    "url": "https://www.perplexity.ai/hub/blog",
+    "row_re": "(?P<date>[A-Z][a-z]{2,3} \\d{1,2}, \\d{4})\\]\\(https://www\\.perplexity\\.ai/hub/blog/(?P<slug>[a-z0-9\\-]+)\\)"
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "truncate_at": [
+        "Related posts",
+        "Keep reading"
+      ]
+    }
+  },
+  "request": {
+    "delay_ms": 1500,
+    "transport": "reader"
+  }
+}

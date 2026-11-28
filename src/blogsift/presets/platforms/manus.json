@@ -1,0 +1,91 @@
+{
+  "id": "manus",
+  "name": "Manus Blog",
+  "home": "https://manus.im/zh-cn/blog",
+  "locale": "zh-cn",
+  "enabled": true,
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://manus.im/zh-cn/blog",
+        "pattern": "href=\"(/zh-cn/blog/[^\"#?]+)\"",
+        "base": "https://manus.im"
+      },
+      {
+        "type": "sitemap",
+        "url": "https://manus.im/zh-cn/sitemap.xml"
+      }
+    ],
+    "include": "^https://manus\\.im/zh-cn/blog/.+",
+    "exclude": [
+      "^https://manus\\.im/zh-cn/blog/?$",
+      "^https://manus\\.im/zh-cn/blog/(product|customer-stories)/?$"
+    ]
+  },
+  "list_meta": {
+    "type": "rsc_props",
+    "url": "https://manus.im/zh-cn/blog",
+    "slug_field": "recordUid",
+    "date_field": "createdAt",
+    "channel_field": "kind"
+  },
+  "channels": [
+    {
+      "id": "PRODUCT",
+      "name": "Product",
+      "enabled": true
+    },
+    {
+      "id": "RESOURCES",
+      "name": "Resources",
+      "enabled": true
+    },
+    {
+      "id": "USER_STORIES",
+      "name": "User stories",
+      "enabled": true
+    },
+    {
+      "id": "ACADEMY",
+      "name": "Academy",
+      "enabled": true
+    },
+    {
+      "id": "OTHER",
+      "name": "Other",
+      "enabled": false
+    }
+  ],
+  "channel_from": {
+    "field": "ld_json.articleSection",
+    "fallback": "OTHER"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [
+      "a-note-to-our-users"
+    ],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "Article",
+      "BlogPosting",
+      "NewsArticle"
+    ],
+    "body": {
+      "marker": "max-w-[680px] mx-auto w-full",
+      "tag": "div",
+      "truncate_at": [
+        "Ready to build something amazing"
+      ]
+    }
+  },
+  "request": {
+    "delay_ms": 1500
+  }
+}

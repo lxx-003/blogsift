@@ -1,0 +1,52 @@
+{
+  "id": "openrouter",
+  "name": "OpenRouter Blog",
+  "home": "https://openrouter.ai/blog/",
+  "locale": "en",
+  "enabled": true,
+  "discover": {
+    "sources": [
+      {
+        "type": "rss",
+        "url": "https://openrouter.ai/blog/feed.xml"
+      }
+    ],
+    "include": "^https://openrouter\\.ai/blog/[^/]+/[^/]+/?$",
+    "exclude": [
+      "^https://openrouter\\.ai/blog/?$"
+    ],
+    "order_by": "list_date"
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 600
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "marker": "prose-blog",
+      "tag": "div"
+    }
+  },
+  "request": {
+    "delay_ms": 1200
+  }
+}

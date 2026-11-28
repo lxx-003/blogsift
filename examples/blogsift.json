@@ -1,0 +1,21 @@
+{
+  "$comment": "Copy next to your library. Relative paths resolve against this file's directory.",
+  "data_root": "data",
+  "platform_dirs": ["platforms"],
+  "use_presets": true,
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "default_limit": 3,
+  "request": {
+    "timeout": 40,
+    "retries": 2,
+    "delay_ms": 1200,
+    "accept_language": "en-US,en;q=0.9,zh-CN;q=0.8",
+    "direct_hosts": [],
+    "reader_hosts": ["openai.com", "mp.weixin.qq.com"]
+  },
+  "overrides": {
+    "claude": {"baseline": "2026-11-01"},
+    "perplexity": {"enabled": true}
+  },
+  "summary": {"language": "zh-CN"}
+}

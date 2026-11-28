@@ -1,0 +1,44 @@
+/* ---------------- weekly tier list ---------------- */
+.wk-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:clamp(30px,5vw,58px) 0 0}
+.wk-head h1{margin:0;font-size:clamp(20px,3vw,26px);font-weight:700;letter-spacing:.01em}
+#weekSel{
+  margin-left:auto;font:inherit;font-size:13px;padding:6px 10px;
+  border:1px solid var(--line-2);border-radius:8px;background:var(--bg);color:var(--ink);
+}
+.wk-note{color:var(--muted);font-size:12px;margin:8px 0 14px}
+.wk-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:stretch}
+.wk-row:last-child{border-bottom:0}
+.wk-label{
+  flex:none;width:88px;border-radius:10px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-weight:600;font-size:17px;
+}
+.wk-label small{font-size:11px;font-weight:400;opacity:.72}
+.wk-label.hang{background:#f8e6e4;color:#b93a32}
+.wk-label.top{background:#f8eadc;color:#c26e12}
+.wk-label.mid{background:#f5efd8;color:#a8860f}
+.wk-label.npc{background:#eceeef;color:#6b737b}
+.wk-label.la{background:#e8e8e9;color:#5a5d62}
+.wk-cells{display:flex;flex-wrap:wrap;gap:12px;flex:1;align-content:flex-start}
+.wk-none{color:var(--muted);font-size:12px;align-self:center}
+.wk-card{
+  width:232px;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  background:var(--bg-elev);cursor:pointer;transition:box-shadow .15s;
+  display:flex;flex-direction:column;
+  color:inherit; text-decoration:none;
+}
+.wk-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.10)}
+.wk-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--bg-sink)}
+.wk-img.ph{display:flex;align-items:center;justify-content:center;color:#fff}
+.wk-img.ph b{font-size:13px;font-weight:600;padding:0 8px;text-align:center}
+.wk-card h3{
+  margin:0;padding:10px 10px 6px;font-size:13.5px;line-height:1.35;font-weight:700;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+  overflow:hidden;min-height:calc(1.35em * 3);
+}
+.wk-pf{
+  display:flex;align-items:center;gap:5px;padding:0 10px 9px;margin-top:auto;
+  font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;opacity:.85;
+}
+.wk-pf .picon{width:14px;height:14px;border-radius:4px;flex:none}
+.wk-empty{padding:40px 0;text-align:center;color:var(--muted)}
+.wk-empty b{display:block;color:var(--ink);margin-bottom:4px}

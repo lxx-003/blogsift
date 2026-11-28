@@ -1,0 +1,60 @@
+{
+  "id": "openhands",
+  "name": "OpenHands Blog",
+  "home": "https://www.openhands.dev/blog",
+  "locale": "en",
+  "enabled": true,
+  "sitemap_dates": "https://www.openhands.dev/sitemap.xml",
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://www.openhands.dev/blog",
+        "pattern": "href=\"(/blog/[a-z0-9][a-z0-9\\-]+)\"",
+        "base": "https://www.openhands.dev"
+      }
+    ],
+    "include": "^https://www\\.openhands\\.dev/blog/[^/]+$",
+    "exclude": [
+      "^https://www\\.openhands\\.dev/blog/?$"
+    ]
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "tag": "main",
+      "skip_until": [
+        "← Back to Blog"
+      ],
+      "truncate_at": [
+        "data-testid=\"blog-card\"",
+        "Get useful insights in our blog"
+      ]
+    }
+  },
+  "request": {
+    "delay_ms": 1200
+  }
+}

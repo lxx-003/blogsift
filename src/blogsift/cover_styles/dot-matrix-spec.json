@@ -1,0 +1,5 @@
+{
+  "id": "dot-matrix-spec",
+  "name": "Technical spec sheet",
+  "prompt": "A {ratio} landscape cover that looks like a technical specification sheet.\n\nLayout: off-white paper with a faint grid, thin black hairline frames and registration marks. One accent color only: signal orange #FF5A1F.\n\nDiagram: a clean line-art schematic on the right half - boxes, arrows and simple components - explaining this mechanism: {brief}. Black hairlines, orange highlights on one key part. Diagram labels are short latin abbreviations and digits only.\n\nHeadline: top-left, horizontal, in a bold, plain Chinese sans-serif (not a dot-matrix or pixel font), black, large, on clean paper with nothing behind it. The headline text is exactly: {title}\n\nMicro type (latin and digits only, dot-matrix or monospace allowed): a spec code like SPEC-01, the source {source}, and the date {date}, placed in small boxes along the bottom edge.\n\nText whitelist: the headline, the micro type above and short latin diagram labels. No Chinese text anywhere except the headline. Do not add quotation marks or brackets around the headline. No photos, no gradients, no 3D."
+}

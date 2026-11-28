@@ -1,0 +1,55 @@
+{
+  "id": "devin",
+  "name": "Devin Blog",
+  "home": "https://devin.ai/blog",
+  "locale": "en",
+  "enabled": true,
+  "sitemap_dates": "https://devin.ai/sitemap.xml",
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://devin.ai/blog",
+        "pattern": "href=\"(/blog/[^\"#?]+)\"",
+        "base": "https://devin.ai"
+      }
+    ],
+    "include": "^https://devin\\.ai/blog/[^/]+$",
+    "exclude": [
+      "^https://devin\\.ai/blog/?$",
+      "^https://devin\\.ai/blog/category/"
+    ]
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "marker": "page-container blog-post",
+      "tag": "section"
+    }
+  },
+  "request": {
+    "delay_ms": 1200
+  }
+}

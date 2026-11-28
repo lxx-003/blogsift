@@ -1,0 +1,61 @@
+{
+  "id": "crewai",
+  "name": "CrewAI Blog",
+  "home": "https://www.crewai.com/blog",
+  "locale": "en",
+  "enabled": true,
+  "sitemap_dates": "https://www.crewai.com/sitemap.xml",
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://www.crewai.com/blog",
+        "pattern": "href=\"(/blog/[a-z0-9][a-z0-9\\-]+)\"",
+        "base": "https://www.crewai.com"
+      }
+    ],
+    "include": "^https://www\\.crewai\\.com/blog/[^/]+$",
+    "exclude": [
+      "^https://www\\.crewai\\.com/blog/?$"
+    ]
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [
+      "webinar",
+      "live session",
+      "livestream"
+    ],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "marker": "flex flex-col text-lg text-neutral-10",
+      "tag": "div",
+      "truncate_at": [
+        "Related News"
+      ]
+    }
+  },
+  "request": {
+    "delay_ms": 1200
+  }
+}

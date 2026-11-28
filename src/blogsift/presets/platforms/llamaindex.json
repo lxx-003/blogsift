@@ -1,0 +1,61 @@
+{
+  "id": "llamaindex",
+  "name": "LlamaIndex Blog",
+  "home": "https://www.llamaindex.ai/blog",
+  "locale": "en",
+  "enabled": true,
+  "discover": {
+    "sources": [
+      {
+        "type": "html_links",
+        "url": "https://www.llamaindex.ai/blog",
+        "pattern": "\\]\\((https://www\\.llamaindex\\.ai/blog/[A-Za-z0-9\\-]+)\\)"
+      }
+    ],
+    "include": "^https://www\\.llamaindex\\.ai/blog/[^/]+$",
+    "exclude": [
+      "^https://www\\.llamaindex\\.ai/blog/?$"
+    ],
+    "order_by": "list_date"
+  },
+  "list_meta": {
+    "type": "md_rows",
+    "url": "https://www.llamaindex.ai/blog",
+    "row_re": "\\]\\(https://www\\.llamaindex\\.ai/blog/(?P<slug>[A-Za-z0-9\\-]+)\\)\\s+(?P<date>[A-Z][a-z]{2,3} \\d{1,2}, \\d{4})"
+  },
+  "channels": [
+    {
+      "id": "blog",
+      "name": "Tech blog",
+      "enabled": true
+    }
+  ],
+  "channel_from": {
+    "fallback": "blog"
+  },
+  "filters": {
+    "whitelist": [],
+    "blacklist": [],
+    "title_exclude_keywords": [],
+    "title_include_keywords": [],
+    "min_chars": 400
+  },
+  "extract": {
+    "meta_source": "ld_json",
+    "meta_types": [
+      "BlogPosting",
+      "Article",
+      "NewsArticle"
+    ],
+    "body": {
+      "truncate_at": [
+        "Related posts",
+        "Related resources"
+      ]
+    }
+  },
+  "request": {
+    "delay_ms": 1500,
+    "transport": "reader"
+  }
+}
