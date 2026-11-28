@@ -2,7 +2,7 @@
 
 Summaries, Q&A and card fields are inlined into the HTML; raw bodies are written to
 dist/raw/<id>.md and fetched on demand by the reader's "原文" tab (needs http(s), not file://).
-Covers are copied to dist/covers/, platform icons to dist/icons/.
+Covers go to dist/covers/ (720px JPEG via macOS `sips`, else copied as-is), platform icons to dist/icons/.
 Sources: template.html (page shell) + css/ + js/ in this directory, concatenated in order.
 """
 from __future__ import annotations
@@ -195,7 +195,8 @@ def collect(app, icons: dict[str, Path]):
         cover_rel = ""
         cover_src = find_cover(art_dir, meta)
         if cover_src:
-            name = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{pid}-{art_dir.name}{cover_src.suffix.lower()}")
+            ext = ".jpg" if shutil.which("sips") else cover_src.suffix.lower()
+            name = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{pid}-{art_dir.name}{ext}")
             cover_rel = f"covers/{name}"
             covers.append((cover_src, name))
 
@@ -257,8 +258,8 @@ def collect(app, icons: dict[str, Path]):
 
 
 def shrink_cover(src: Path, dst: Path, max_side: int = 720) -> None:
-    """Copy a cover, downscaled to max_side with macOS `sips` when available (else a plain copy)."""
-    if src.suffix.lower() in (".jpg", ".jpeg") and shutil.which("sips"):
+    """Downscale to max_side and re-encode as JPEG with macOS `sips` when available (else a plain copy)."""
+    if shutil.which("sips"):
         r = subprocess.run(["sips", "-Z", str(max_side), "-s", "format", "jpeg", "-s", "formatOptions", "80",
                             str(src), "--out", str(dst)], capture_output=True)
         if r.returncode == 0 and dst.exists():
