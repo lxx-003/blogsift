@@ -23,6 +23,7 @@ LANDING_MARKERS = ("download", "careers", "luma.com", "youtube.com", "youtu.be")
 FETCH_PATH_MARKERS = ("/blog", "/index/", "/news", "/engineering", "docs.", "frontier",
                       "security", "/research", "/post/", "/posts/")
 MAX_BODY, MIN_BODY, DELAY = 80_000, 400, 1.1
+CURL_UNREACHABLE = (5, 6, 7, 28, 35)  # proxy/DNS/connect/timeout/TLS: the other methods would hang the same way
 
 
 def expand_tco(tco: str) -> tuple[str | None, str | None]:
@@ -37,6 +38,8 @@ def expand_tco(tco: str) -> tuple[str | None, str | None]:
             final = (proc.stdout or "").strip()
             if final.startswith("http") and "t.co/" not in final:
                 return final, None
+            if proc.returncode in CURL_UNREACHABLE:
+                return None, f"t.co unreachable (curl exit {proc.returncode})"
             last = f"still:{final or proc.returncode}"
         except Exception as e:  # noqa: BLE001
             last = f"{type(e).__name__}: {e}"
@@ -56,9 +59,14 @@ def is_x_like(url: str) -> bool:
     return any(m in host_of(url) for m in SKIP_HOST_MARKERS)
 
 
-def expand_all(tcos: list[str], pause: float = 0.2) -> dict:
-    urls = []
+def expand_all(tcos: list[str], pause: float = 0.2, known: dict | None = None) -> dict:
+    """known: tco -> expanded URL already resolved (TikHub entities or an earlier run); only the rest hit t.co."""
+    urls, known = [], known or {}
     for tco in tcos:
+        if known.get(tco):
+            final = known[tco]
+            urls.append({"tco": tco, "url": final, "host": host_of(final), "error": None})
+            continue
         final, err = expand_tco(tco)
         urls.append({"tco": tco, "url": final, "host": host_of(final) if final else None, "error": err})
         time.sleep(pause)
@@ -198,9 +206,12 @@ def process(app, d: Path, force: bool) -> tuple[str, str]:
     tier = ((meta.get("value") or {}).get("tier") or "").strip()
     texts = [(d / n).read_text(encoding="utf-8", errors="replace") for n in ("raw.md", "tweet.md") if (d / n).exists()]
     texts += [str(meta.get("description") or "")]
-    texts += [u.get("tco", "") for u in (meta.get("outbound") or {}).get("urls") or [] if isinstance(u, dict)]
+    prev = [u for u in (meta.get("outbound") or {}).get("urls") or [] if isinstance(u, dict)]
+    texts += [u.get("tco", "") for u in prev]
     tcos = tcos_in(*texts)
-    meta["outbound"] = expand_all(tcos, pause=0.25) if tcos else {"urls": [], "primary": None, "expanded_at": today()}
+    known = {u["tco"]: u["url"] for u in prev if u.get("tco") and u.get("url")}
+    meta["outbound"] = (expand_all(tcos, pause=0.25, known=known) if tcos
+                        else {"urls": [], "primary": None, "expanded_at": today()})
     write_json(mp, meta)
     primary = meta["outbound"]["primary"]
     if not tcos:

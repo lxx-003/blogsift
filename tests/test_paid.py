@@ -20,7 +20,7 @@ def opts(**kw):
 
 
 def test_x_fetch_filters_and_writes(make_app, monkeypatch):
-    monkeypatch.setattr("blogsift.sources.x.expand_all", lambda tcos, pause=0: {
+    monkeypatch.setattr("blogsift.sources.x.expand_all", lambda tcos, pause=0, known=None: {
         "urls": [{"tco": t, "url": "https://blog.dev/p"} for t in tcos], "primary": "https://blog.dev/p"})
     timeline = {"user": {"name": "Demo"}, "timeline": [
         {"tweet_id": "1", "text": "We shipped a thing https://t.co/abc", "created_at": "Thu Nov 26 07:46:39 +0000 2026",
@@ -38,8 +38,32 @@ def test_x_fetch_filters_and_writes(make_app, monkeypatch):
     assert source_for(pf).scan(app, pf, "2026-11-01", opts()).new == 0
 
 
+def test_x_links_prefer_tikhub_entities(make_app, monkeypatch):
+    hit = []
+    monkeypatch.setattr("blogsift.outbound.expand_tco", lambda tco: hit.append(tco) or (None, "unreachable"))
+    monkeypatch.setattr("blogsift.outbound.time.sleep", lambda s: None)
+    timeline = {"user": {"name": "Demo"}, "timeline": [
+        {"tweet_id": "7", "text": "Read the post https://t.co/AAA and https://t.co/BBB",
+         "created_at": "Thu Nov 26 07:46:39 +0000 2026",
+         "entities": {"urls": [{"url": "https://t.co/AAA", "expanded_url": "https://blog.dev/post"}]}}]}
+    app = make_app([X_PF])
+    app._tikhub = FakeTikHub(get={TIMELINE: lambda p: timeline})
+    pf = app.registry.load("x_demo")
+    assert source_for(pf).fetch(app, pf, opts(limit=1)) == 1
+    d = app.store.articles("x_demo") / "2026-11-26-7"
+    meta = json.loads((d / "meta.json").read_text())
+    assert hit == ["https://t.co/BBB"] and meta["outbound"]["primary"] == "https://blog.dev/post"
+
+    from blogsift import outbound
+    monkeypatch.setattr(outbound, "fetch_linked", lambda app, url: ("Post", "x" * 500, "direct", None))
+    hit.clear()
+    assert outbound.process(app, d, force=False)[0] == "ok"
+    meta = json.loads((d / "meta.json").read_text())
+    assert hit == ["https://t.co/BBB"] and meta["outbound"]["primary"] == "https://blog.dev/post"
+
+
 def test_x_fetch_url_uses_detail(make_app, monkeypatch):
-    monkeypatch.setattr("blogsift.sources.x.expand_all", lambda tcos, pause=0: {"urls": [], "primary": None})
+    monkeypatch.setattr("blogsift.sources.x.expand_all", lambda tcos, pause=0, known=None: {"urls": [], "primary": None})
     app = make_app([X_PF])
     app._tikhub = FakeTikHub(get={DETAIL: lambda p: {"tweet": {"legacy": {
         "full_text": "Detail text body", "created_at": "Thu Nov 26 07:46:39 +0000 2026"}}}})

@@ -11,7 +11,7 @@ from ..dates import norm_date, now_str, today
 from ..discover import log
 from ..errors import BlogsiftError
 from ..outbound import expand_all, tcos_in
-from ..store import write_json
+from ..store import read_json, write_json
 from .base import ScanResult, Source, opt, pass_filters
 
 TIMELINE = "/api/v1/twitter/web/fetch_user_post_tweet"
@@ -32,6 +32,20 @@ def x_title(text: str | None) -> str:
     if not line:
         return "(no text)"
     return line[:60] + "…" if len(line) > 60 else line
+
+
+def entity_urls(tweet: dict) -> dict:
+    """t.co -> expanded URL from TikHub's entities (urls + media). Long tweets often omit their link entities."""
+    ent = tweet.get("entities")
+    if not isinstance(ent, dict):
+        ent = (tweet.get("legacy") or {}).get("entities")
+    ent = ent if isinstance(ent, dict) else {}
+    out = {}
+    for key in ("urls", "media"):
+        for u in ent.get(key) or []:
+            if isinstance(u, dict) and u.get("url") and u.get("expanded_url"):
+                out[u["url"]] = u["expanded_url"]
+    return out
 
 
 def status_url(screen_name: str, tid) -> str:
@@ -119,7 +133,10 @@ def write_tweet(app, pf: dict, tweet: dict, user: dict, from_info: dict | None =
         body += "\n\nAttachments:\n" + "\n".join(f"- {u}" for u in links)
     (d / "raw.md").write_text(header + body + "\n", encoding="utf-8")
     tcos = tcos_in(text)
-    outbound = expand_all(tcos, pause=0.15) if tcos else {"urls": [], "primary": None, "expanded_at": today()}
+    prev = (read_json(d / "meta.json", {}).get("outbound") or {}).get("urls") or []
+    known = {u["tco"]: u["url"] for u in prev if isinstance(u, dict) and u.get("tco") and u.get("url")}
+    outbound = (expand_all(tcos, pause=0.15, known={**known, **entity_urls(tweet)}) if tcos
+                else {"urls": [], "primary": None, "expanded_at": today()})
     record = {
         "platform": pf["id"], "channel": ch_id, "channel_name": ch_name,
         "url": url, "slug": tid, "title": x_title(text),
