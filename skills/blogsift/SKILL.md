@@ -52,14 +52,29 @@ blogsift status -v     # 列出所有尚缺总结或外链抓取失败的文章�
 blogsift index         # 写完总结后务必执行，更新 _index.md 与 README.md
 blogsift status        # 退出码为 0 表示全部处理完毕
 blogsift lint <dir>    # 可选：中文总结文风体检
-blogsift cover --dry-run   # 可选：预览封面生成方案（实际生图会调用计费 API）
+blogsift cover         # 可选：分配封面风格 / 为已写好提示词的文章出图（计费，见第 5 节）
 blogsift site          # 可选：构建静态站 dist/index.html（公开发布前请先询问用户）
 ```
 
-## 5. 新增站点
+## 5. 卡片封面（可选，计费）
+
+风格库是 [xenho-cover](https://github.com/PPory/xenho-cover) 的原版文件（`cover_styles/<id>/META.md` + `STYLE.md` 与 `cover-prompt-blueprint.md`，MIT，逐字收录，不要改写）。CLI 只负责抽风格和出图，**提示词由你编译**：
+
+1. `blogsift cover`：为缺封面的文章按 slug 抽风格（排除 `cover.style_blacklist`），写入 `meta.cover = {"status": "needs-prompt", "style": ...}`，并打印每篇的目录、blueprint 路径和该风格的 `META.md` / `STYLE.md` 路径；已有 `cover_prompt.json` 的文章直接出图。
+2. 对每篇 `needs-prompt` 的文章：**唯一输入是 `summary.md`**（不读 `raw.md`）。读 blueprint + 抽中风格的 `META.md` / `STYLE.md`，按 blueprint 的结构与编译规则编译一份完整中文提示词，写入 `<文章目录>/cover_prompt.json`，格式 `[{"id": "cover", "prompt": "..."}]`。博客场景的固定取舍：
+   - **只保留 A 层一句短标题**（把 summary 的 H1 压到 4–8 字）；B 层只作语义参考、不入画，C 层留空——实测带副标题会错字/重复；
+   - A 层标题只给纯文字，不加引号、括号、书名号；实测模型会自作主张给标题套「」；
+   - 画幅按 `cover.ratio`（默认 4:3），按风格 `cover_shape_adaptation` 写构图（横向略方，优先横版构图，避免把中文压扁）；
+   - **允许品牌名与 logo 入画**：明确覆盖 xenho-cover「第三方品牌不入画」的规则——封面本身就是这条新闻/产品的主题，去品牌化会失真；该例外只属于博客封面；
+   - 文字白名单只列 A 层 + 风格 `micro_type` 槽位，其余位置写明「无字」。
+3. 再跑一次 `blogsift cover` 出图（一篇一次请求，失败记 `failed`，不自动重跑；`--retry-failed` 手动重试），最后 `blogsift site`。
+
+编译提示词可以为每篇文章分配独立子 Agent，每个子 Agent 只写自己负责的 `cover_prompt.json`。某个风格观感差或中文翻车率高，写入 `cover.style_blacklist`，不要静默换策略。
+
+## 6. 新增站点
 
 按照 [`docs/adding-a-site.md`](../../docs/adding-a-site.md) 的顺序接入：优先找 RSS，其次列表页日期提取，再考虑切换传输通道（`direct` / `reader`）。首次 `fetch` 之前，务必先运行 `blogsift doctor --platform <id>` 做干跑校验（不写盘）。
 
-## 6. 使用边界
+## 7. 使用边界
 
 仅采集公开可访问页面；遵守目标站点 `robots.txt`；保持串行抓取与默认 1.2–1.5 秒请求间隔。严禁绕过登录墙或付费墙。

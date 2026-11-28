@@ -193,7 +193,7 @@ def cmd_resolve_wechat(app, a):
 def cmd_cover(app, a):
     from . import cover
     res = cover.run(app, platform=a.platform, slug=a.slug, force=a.force, retry_failed=a.retry_failed,
-                    rebuild_prompt=a.rebuild_prompt, dry_run=a.dry_run, limit=a.limit, workers=a.workers)
+                    dry_run=a.dry_run, limit=a.limit, workers=a.workers)
     if not a.dry_run and res["ok"]:
         reindex(app)
     return 1 if res["failed"] else 0
@@ -209,9 +209,13 @@ def cmd_site(app, a):
 
 
 def cmd_prompts(app, a):
+    from . import cover
     lang = app.settings.data.get("summary", {}).get("language", "zh-CN")
+    styles = cover.load_styles(app.settings, {**cover.DEFAULTS, **(app.settings.data.get("cover") or {})})
     info = {"summary_language": lang,
-            "files": sorted(str(p) for p in PROMPTS_DIR.rglob("*.md"))}
+            "files": sorted(str(p) for p in PROMPTS_DIR.rglob("*.md")),
+            "cover_blueprint": str(cover.BLUEPRINT),
+            "cover_styles": {k: [str(v["meta"]), str(v["style"])] for k, v in sorted(styles.items())}}
     print(json.dumps(info, ensure_ascii=False, indent=2))
 
 
@@ -306,13 +310,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--name", required=True)
     sp.add_argument("--timeout", type=int, default=None)
 
-    sp = add("cover", cmd_cover, "generate a card cover for summarized articles (image API, billed)")
+    sp = add("cover", cmd_cover, "assign cover styles; render covers whose cover_prompt.json exists (image API, billed)")
     sp.add_argument("--platform", default=None)
     sp.add_argument("--slug", default=None, help="only article dirs containing this")
     sp.add_argument("--limit", type=int, default=None)
     sp.add_argument("--workers", type=int, default=None, help="parallel requests (default cover.workers = 4)")
-    sp.add_argument("--dry-run", action="store_true", help="show style/title per article; call nothing")
-    sp.add_argument("--rebuild-prompt", action="store_true", help="ignore an existing cover_prompt.json")
+    sp.add_argument("--dry-run", action="store_true", help="show style and prompt state per article; write and call nothing")
     sp.add_argument("--retry-failed", action="store_true", help="include cover.status=failed")
     sp.add_argument("--force", action="store_true", help="regenerate even when a cover exists")
 

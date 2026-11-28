@@ -1,5 +1,0 @@
-{
-  "id": "grainy-gradient",
-  "name": "Grainy gradient editorial",
-  "prompt": "A {ratio} landscape editorial cover built from soft, grainy color gradients.\n\nBackground: two or three large blurred color fields (deep indigo, warm coral, pale sand) blending into each other, with fine film grain over the whole image. Calm and premium, like a tech magazine opener.\n\nFocal object: one simple, softly lit abstract 3D form or symbolic object in the center-right that hints at: {brief}. Minimal, no clutter, generous negative space.\n\nHeadline: left-aligned on the left half, horizontally, in a heavy modern Chinese sans-serif, white, large, on a smooth part of the gradient with strong contrast. The headline text is exactly: {title}\n\nSmall print: a thin latin line at the bottom-left reading {source} · {date}.\n\nText whitelist: only the headline and that one small line. No other words, letters, numbers, UI or watermarks. Do not wrap the headline in quotation marks or brackets. Do not stretch or squash the characters."
-}

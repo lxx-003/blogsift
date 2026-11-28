@@ -1,10 +1,10 @@
 """`blogsift cover`: one 4:3 card cover per summarized article, via a pluggable image API.
 
-Input is the article's summary (H1) plus optional agent-written `meta.cover_title` (4-8 chars)
-and `meta.cover_brief` (one visual idea). An existing `cover_prompt.json` is used as-is, so an
-agent can hand-craft a prompt. Style = seeded random choice (seed = article dir) over the
-available templates, minus `cover.style_blacklist`. One request per cover; failures are recorded,
-never retried automatically.
+Styles are xenho-cover style dirs (`<id>/META.md` + `STYLE.md`, vendored verbatim, MIT). The
+CLI only assigns a style (seeded random choice, seed = article dir, minus
+`cover.style_blacklist`); the agent compiles `cover_prompt.json` from `summary.md`, the blueprint
+and that style's files. Articles without a prompt are marked `needs-prompt` and listed; articles
+with one are rendered. One request per cover; failures are recorded, never retried automatically.
 """
 from __future__ import annotations
 
@@ -24,11 +24,12 @@ from .errors import BlogsiftError
 from .store import read_json, write_json
 
 STYLE_DIR = Path(__file__).parent / "cover_styles"
+BLUEPRINT = STYLE_DIR / "cover-prompt-blueprint.md"
 PROMPT_FILE = "cover_prompt.json"
 SKIP_STATUSES = {"done", "rejected", "skipped", "skipped-historical"}
 DEFAULTS = {"provider": "grsai", "model": None, "ratio": "4:3", "size": "2K", "styles": "all",
             "style_blacklist": [], "styles_dirs": [], "workers": 4, "timeout": 300,
-            "base_url": None, "api_key_env": None}
+            "quality": None, "base_url": None, "api_key_env": None}
 _lock = threading.Lock()
 
 
@@ -58,7 +59,7 @@ def _key(env_name: str) -> str:
 
 
 class Grsai:
-    """https://grsai.com — nano-banana models. Response: {status, results: [{url}]}."""
+    """https://grsai.com — nano-banana and gpt-image models. Response: {status, results: [{url}]}."""
 
     name, default_model = "grsai", "nano-banana-fast"
 
@@ -69,9 +70,13 @@ class Grsai:
         self.key = _key(cfg.get("api_key_env") or "GRSAI_API_KEY")
 
     def generate(self, prompt: str) -> bytes:
-        data = _post(self.url, self.key, {"model": self.model, "prompt": prompt, "images": [],
-                                          "aspectRatio": self.cfg["ratio"], "imageSize": self.cfg["size"],
-                                          "replyType": "json"}, self.cfg["timeout"])
+        payload = {"model": self.model, "prompt": prompt, "images": [], "aspectRatio": self.cfg["ratio"],
+                   "replyType": "json"}
+        if self.model.startswith("nano-banana"):  # gpt-image-* models take no imageSize
+            payload["imageSize"] = self.cfg["size"]
+        if self.cfg.get("quality"):
+            payload["quality"] = self.cfg["quality"]
+        data = _post(self.url, self.key, payload, self.cfg["timeout"])
         if data.get("status") != "succeeded" or not data.get("results"):
             raise BlogsiftError(data.get("error") or f"status={data.get('status')} task={data.get('id')}")
         return _download(data["results"][0]["url"], self.cfg["timeout"])
@@ -121,13 +126,19 @@ def ext_for(blob: bytes) -> str:
 
 
 # ---------------------------------------------------------------- styles / prompts
+def style_name(meta_md: str, fallback: str) -> str:
+    m = re.search(r"^name:\s*(.+?)\s*$", meta_md, re.M)
+    return m.group(1).strip("\"'") if m else fallback
+
+
 def load_styles(settings, cfg: dict) -> dict[str, dict]:
+    """{style_id: {name, dir, meta, style}} from every `<dir>/<id>/META.md` (+ STYLE.md)."""
     out: dict[str, dict] = {}
-    for d in [STYLE_DIR, *[settings.resolve(p) for p in cfg.get("styles_dirs") or []]]:
-        for f in sorted(d.glob("*.json")) if d.is_dir() else []:
-            st = read_json(f)
-            if isinstance(st, dict) and st.get("prompt"):
-                out[st.get("id") or f.stem] = st
+    for root in [STYLE_DIR, *[settings.resolve(p) for p in cfg.get("styles_dirs") or []]]:
+        for meta in sorted(root.glob("*/META.md")) if root.is_dir() else []:
+            d = meta.parent
+            out[d.name] = {"name": style_name(meta.read_text(encoding="utf-8"), d.name), "dir": d,
+                           "meta": meta, "style": d / "STYLE.md"}
     allow = cfg.get("styles")
     if isinstance(allow, list):
         out = {k: v for k, v in out.items() if k in allow}
@@ -141,20 +152,10 @@ def pick_style(styles: dict, seed: str) -> str:
     return random.Random(seed).choice(sorted(styles))
 
 
-def short_title(summary: str, meta: dict) -> str:
-    title = (meta.get("cover_title") or "").strip()
-    if not title:
-        m = re.search(r"^#\s+(.+?)\s*$", summary, re.M)
-        title = (m.group(1) if m else meta.get("title") or "").strip()
-        title = re.split(r"[：:，,。|｜]", title)[0].strip() or title
-    return re.sub(r"[「」『』《》\"“”']", "", title)
-
-
-def compile_prompt(style: dict, meta: dict, summary: str, pf: dict, ratio: str) -> str:
-    brief = (meta.get("cover_brief") or meta.get("digest") or "").strip() or short_title(summary, meta)
-    source = re.sub(r"[^\x20-\x7e]", "", pf.get("name") or meta.get("platform") or "").strip() or meta.get("platform", "")
-    return style["prompt"].format(title=short_title(summary, meta), brief=brief, source=source,
-                                  date=meta.get("published") or "", ratio=ratio)
+def read_prompt(d: Path) -> str:
+    data = read_json(d / PROMPT_FILE)
+    item = data[0] if isinstance(data, list) and data else data
+    return ((item or {}).get("prompt") or "").strip() if isinstance(item, dict) else ""
 
 
 # ---------------------------------------------------------------- run
@@ -170,51 +171,53 @@ def eligible(d: Path, meta: dict, force: bool, retry_failed: bool) -> tuple[bool
 
 
 def run(app, *, platform: str | None = None, slug: str | None = None, force: bool = False,
-        retry_failed: bool = False, rebuild_prompt: bool = False, dry_run: bool = False,
-        limit: int | None = None, workers: int | None = None) -> dict:
+        retry_failed: bool = False, dry_run: bool = False, limit: int | None = None,
+        workers: int | None = None) -> dict:
     cfg = {**DEFAULTS, **(app.settings.data.get("cover") or {})}
     provider_cls = PROVIDERS.get(cfg["provider"])
     if not provider_cls:
         raise BlogsiftError(f"unknown cover.provider '{cfg['provider']}' (known: {', '.join(PROVIDERS)})")
     styles = load_styles(app.settings, cfg)
-    names = {pid: app.registry.load(pid) for pid in app.registry.ids()}
 
     jobs = []
     for pid in ([platform] if platform else app.store.platform_ids()):
         for d, meta in app.store.iter_metas(pid):
             if slug and slug not in d.name:
                 continue
-            ok, why = eligible(d, meta, force, retry_failed)
-            if not ok:
-                continue
-            jobs.append((pid, d, meta))
+            if eligible(d, meta, force, retry_failed)[0]:
+                jobs.append((pid, d, meta))
     jobs = jobs[: limit or None]
     print(f"{len(jobs)} article(s) need a cover · provider={cfg['provider']} · styles={', '.join(sorted(styles))}")
+    result = {"ok": 0, "failed": 0, "needs_prompt": 0}
     if not jobs:
-        return {"ok": 0, "failed": 0}
+        return result
 
-    prepared = []
+    ready, pending = [], []
     for pid, d, meta in jobs:
-        summary = (d / "summary.md").read_text(encoding="utf-8")
-        style_id = pick_style(styles, d.name)
-        pfile = d / PROMPT_FILE
-        existing = read_json(pfile)
-        if existing and not rebuild_prompt:
-            prompt = existing[0]["prompt"] if isinstance(existing, list) else existing.get("prompt", "")
-            style_id = (meta.get("cover") or {}).get("style") or "custom"
-        else:
-            pf = names.get(pid) or {"name": pid}
-            prompt = compile_prompt(styles[style_id], meta, summary, pf, cfg["ratio"])
+        prompt = read_prompt(d)
+        style_id = (prompt and (meta.get("cover") or {}).get("style")) or pick_style(styles, d.name)
+        (ready if prompt else pending).append((pid, d, meta, style_id, prompt))
+        print(f"  - {pid}/{d.name}  style={style_id}  {'prompt ready' if prompt else 'needs prompt'}")
+
+    if pending:
+        result["needs_prompt"] = len(pending)
+        print(f"\n{len(pending)} article(s) need a {PROMPT_FILE} written by the agent "
+              f'(format: [{{"id": "cover", "prompt": "..."}}]). Compile it from summary.md + {BLUEPRINT}')
+        for pid, d, meta, style_id, _ in pending:
+            st = styles[style_id]
+            print(f"  - {d}\n      style {style_id} ({st['name']}): {st['meta']} + {st['style']}")
             if not dry_run:
-                write_json(pfile, [{"id": "cover", "prompt": prompt}])
-        prepared.append((pid, d, meta, style_id, prompt))
-        print(f"  - {pid}/{d.name}  style={style_id}  title={short_title(summary, meta)}")
+                fresh = read_json(d / "meta.json", meta)
+                fresh["cover"] = {"status": "needs-prompt", "style": style_id, "seed": d.name,
+                                  "assigned_at": now_str()}
+                write_json(d / "meta.json", fresh)
     if dry_run:
-        print("[dry-run] prompts not written, nothing generated")
-        return {"ok": 0, "failed": 0}
+        print("[dry-run] nothing written, nothing generated")
+        return result
+    if not ready:
+        return result
 
     provider = provider_cls(cfg)
-    result = {"ok": 0, "failed": 0}
 
     def one(job):
         pid, d, meta, style_id, prompt = job
@@ -237,7 +240,8 @@ def run(app, *, platform: str | None = None, slug: str | None = None, force: boo
             result["ok" if cover["status"] == "done" else "failed"] += 1
             print(f"  [{msg[:4].strip()}] {pid}/{d.name}  {msg[5:]}")
 
+    print(f"\ngenerating {len(ready)} cover(s) · model={provider.model}")
     with ThreadPoolExecutor(max_workers=max(1, workers or int(cfg["workers"]))) as ex:
-        list(ex.map(one, prepared))
+        list(ex.map(one, ready))
     print(f"done: {result['ok']} ok, {result['failed']} failed (failures are not retried; --retry-failed)")
     return result

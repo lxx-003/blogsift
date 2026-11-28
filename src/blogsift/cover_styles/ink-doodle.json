@@ -1,5 +1,0 @@
-{
-  "id": "ink-doodle",
-  "name": "Ink doodle notebook",
-  "prompt": "A {ratio} landscape cover drawn like a clean notebook doodle.\n\nCanvas: pure white background. Black ink line art with a slightly wobbly hand-drawn line, one soft highlight color (pale yellow #FFE27A) used as a few marker swashes.\n\nDrawing: a small, friendly scene of simple characters and objects on the right two thirds that tells this idea at a glance: {brief}. Minimal details, rounded shapes, playful but tidy; arrows and little motion marks are fine.\n\nHeadline: left third, horizontal, in a bold rounded Chinese sans-serif, black, large, on white with a yellow marker swash behind part of it. The headline text is exactly: {title}\n\nSmall print: a tiny latin note in the bottom corner reading {source} · {date}.\n\nText whitelist: only the headline and that small note. No speech bubbles with words, no other letters or numbers. Do not wrap the headline in quotation marks or brackets. No shading gradients, no 3D, no photos."
-}

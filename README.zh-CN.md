@@ -25,6 +25,8 @@
      data/README.md + _index.md + dist/index.html（本地静态阅读站）
 ```
 
+**在线演示**：[lxx-003.github.io/blogsift](https://lxx-003.github.io/blogsift/)，即 `blogsift site` 生成的阅读站，31 个内置平台各收 1 篇示例，附 AI 总结与封面，源文件在 [`docs/`](docs/)。示例文章版权归原作者，仅作功能展示，如有侵权请提 Issue 删除。
+
 ## 目录
 
 - [核心特性](#核心特性)
@@ -347,17 +349,20 @@ TIKHUB_API_KEY=your_tikhub_api_key
 
 ### 6. 进阶：为文章生成卡片封面
 
-如果你希望静态站文章卡片带有统一的 4:3 配图，可使用 `blogsift cover`（调用生图 API，会按接口计费）：
+如果你希望静态站文章卡片带有统一的 4:3 配图，可使用 `blogsift cover`（调用生图 API，会按接口计费）。
 
-1. **先用 `--dry-run` 预览**（不会发起生图请求）：
+风格库直接收录 [xenho-cover](https://github.com/PPory/xenho-cover)（MIT）的原版文件，未做改写：[`src/blogsift/cover_styles/`](src/blogsift/cover_styles) 下是提示词蓝本 `cover-prompt-blueprint.md` 和 5 种风格（Anthropic Research、点阵规格书、颗粒渐变光晕、Notion 手绘信息图、Riso 双色印刷），每种一个 `META.md` + `STYLE.md`。每篇的最终提示词需要结合文章内容编译，因此由 Agent 完成，CLI 只负责抽风格和出图：
+
+1. **抽风格**：
 
 ```bash
-blogsift cover --dry-run
+blogsift cover --dry-run   # 只预览每篇会抽到的风格，不写盘、不请求
+blogsift cover             # 写入 meta.cover.status = "needs-prompt" 与风格，并打印 Agent 要读的文件路径
 ```
 
-它会展示每篇待生成文章的匹配模板风格（内置 5 种风格位于 [`src/blogsift/cover_styles/`](src/blogsift/cover_styles)）与拟使用的短标题。
+2. **编译提示词**：Agent 读 `summary.md`、蓝本和抽中风格的 `META.md` / `STYLE.md`，在文章目录写入 `cover_prompt.json`（`[{"id": "cover", "prompt": "..."}]`）。博客场景的固定取舍见 [`skills/blogsift/SKILL.md`](skills/blogsift/SKILL.md) 第 5 节。
 
-2. **配置生图服务密钥**（写入 `.env`）：
+**配置生图服务密钥**（写入 `.env`，出图前需要）：
 
 ```dotenv
 # 方式 A：使用 grsai（默认 provider，默认模型 nano-banana-fast）
@@ -369,15 +374,15 @@ OPENAI_API_KEY=your_key
 # OPENAI_BASE_URL=https://api.openai.com/v1
 ```
 
-3. **执行生成并更新站点**：
+3. **出图并更新站点**（只处理已有 `cover_prompt.json` 的文章）：
 
 ```bash
-blogsift cover --platform anthropic --limit 5
+blogsift cover --workers 8           # 并发出图
 blogsift cover --retry-failed        # 重试上次失败的条目
 blogsift site                        # 重新打包站点以嵌入新封面
 ```
 
-4. **精细控制单篇画面**：可在文章 `meta.json` 中设置 `meta.cover_title`（4–8 字短标题）与 `meta.cover_brief`（画面核心意象），或直接在文章目录下手写 `cover_prompt.json`（存在时优先复用；加 `--rebuild-prompt` 可强制忽略并重生成提示词）。
+想重画某一篇：改写它的 `cover_prompt.json`，再执行 `blogsift cover --slug <slug> --force`。
 
 ---
 
@@ -401,7 +406,7 @@ my-library/
             ├── summary.md            # Agent 撰写的总结（首行 H1 为中文卡片标题）
             ├── qa.md                 # 可选：延伸问答（blogsift site 会在「问答」Tab 展示）
             ├── cover.png|jpg|webp    # 可选：blogsift cover 生成的 4:3 封面图
-            └── cover_prompt.json     # 可选：封面提示词（存在时优先复用）
+            └── cover_prompt.json     # 可选：Agent 编译的封面提示词
 ```
 
 ---
@@ -434,9 +439,10 @@ my-library/
 | `site.out` | `"dist/index.html"` | `blogsift site` 的默认输出 HTML 路径 |
 | `site.icons_dirs` | `[]` | 自定义平台图标目录列表（查找 `<platform_id>.png\|svg\|jpg\|webp\|ico`） |
 | `cover.provider` | `"grsai"` | 封面生图服务提供方（`grsai` 或 `openai`） |
-| `cover.model` | 按 provider 默认 | 生图模型名（`grsai` 默认 `nano-banana-fast`，`openai` 默认 `gpt-image-1`） |
-| `cover.ratio` / `size` / `workers` | `"4:3"` / `"2K"` / `4` | 封面长宽比、分辨率与并发请求数 |
-| `cover.styles` / `style_blacklist` / `styles_dirs` | `"all"` / `[]` / `[]` | 允许使用的封面风格、黑名单风格及自定义模板目录 |
+| `cover.model` | 按 provider 默认 | 生图模型名（`grsai` 默认 `nano-banana-fast`，也支持 `gpt-image-2.6` 等 gpt-image 系列；`openai` 默认 `gpt-image-1`） |
+| `cover.ratio` / `size` / `workers` | `"4:3"` / `"2K"` / `4` | 封面长宽比、分辨率（仅 nano-banana 生效）与并发请求数 |
+| `cover.quality` | `null` | 可选画质参数，原样透传给 `grsai`（如 `"high"`，取值以模型支持为准） |
+| `cover.styles` / `style_blacklist` / `styles_dirs` | `"all"` / `[]` / `[]` | 允许使用的封面风格、黑名单风格，以及额外风格目录（其下每个 `<id>/META.md` + `STYLE.md` 算一种风格） |
 | `cover.base_url` / `api_key_env` / `timeout` | `null` / `null` / `300` | 自定义接口地址、密钥环境变量名与超时秒数 |
 
 ### 常用环境变量
@@ -485,7 +491,7 @@ blogsift doctor --platform <id> --fetch 2
 | `doctor` | `--platform P [--fetch N --allow-paid]` | 校验平台规则并试跑发现与正文提取（不写盘） |
 | `lint` | `[dirs...] [--platform P --all --min-score N --worst N --json -v]` | 可选的中文总结文风与卡片结构体检 |
 | `resolve-wechat` | `--name N [--timeout S]` | 根据公众号名称检索 `gh_` ID（消耗 1 次付费调用） |
-| `cover` | `[--platform P --slug S --limit N --workers N --dry-run --rebuild-prompt --retry-failed --force]` | 为已总结文章生成 4:3 卡片封面（调用生图 API，计费） |
+| `cover` | `[--platform P --slug S --limit N --workers N --dry-run --retry-failed --force]` | 为已总结文章抽封面风格；已有 `cover_prompt.json` 的出图（调用生图 API，计费） |
 | `site` | `[--out F --icons DIR]` | 构建自包含静态浏览站点（默认 `dist/index.html`） |
 | `prompts` | — | 输出当前配置的总结语言与全部 Prompt 文件路径（JSON 格式） |
 
@@ -506,4 +512,4 @@ uv venv && uv pip install -e ".[dev]"
 
 测试套件使用 `tests/conftest.py` 中的本地 mock HTTP 与 Fake TikHub，全程离线运行，不会发起真实网络请求或任何付费 API 调用。
 
-许可证：[MIT](LICENSE)
+许可证：[MIT](LICENSE)。封面风格库来自 [xenho-cover](https://github.com/PPory/xenho-cover)（MIT，© 2026 辛禾 Xenho），许可证见 [`src/blogsift/cover_styles/LICENSE`](src/blogsift/cover_styles/LICENSE)。

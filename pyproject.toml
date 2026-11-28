@@ -32,7 +32,7 @@ Homepage = "https://github.com/lxx-003/blogsift"
 where = ["src"]
 
 [tool.setuptools.package-data]
-blogsift = ["presets/platforms/*.json", "prompts/**/*.md", "schema/*.json", "site/template.html", "site/css/*.css", "site/js/*.js", "site/icons/*", "cover_styles/*.json"]
+blogsift = ["presets/platforms/*.json", "prompts/**/*.md", "schema/*.json", "site/template.html", "site/css/*.css", "site/js/*.js", "site/icons/*", "cover_styles/LICENSE", "cover_styles/*.md", "cover_styles/*/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

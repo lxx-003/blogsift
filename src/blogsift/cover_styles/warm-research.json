@@ -1,5 +1,0 @@
-{
-  "id": "warm-research",
-  "name": "Warm research paper",
-  "prompt": "A {ratio} landscape cover in a calm research-lab editorial style.\n\nPalette: warm cream background #F3EEE3, charcoal ink #1F1E1C, one muted clay accent #C96F4A. Matte, printed, quiet.\n\nIllustration: a simple, thoughtful geometric or hand-inked illustration on the right half - a few shapes, lines or one object - that expresses: {brief}. Flat fills, thin ink outlines, lots of breathing room.\n\nHeadline: left half, horizontal, in an elegant but sturdy Chinese serif (Song/Ming style) or clean sans-serif, charcoal, large, on plain cream. The headline text is exactly: {title}\n\nSmall print: a short latin caption under the headline reading {source} · {date}, in a small serif.\n\nText whitelist: only the headline and that caption. No other text, numbers, charts with labels or logos. Do not put quotation marks or brackets around the headline. No neon, no glow, no photorealism."
-}
